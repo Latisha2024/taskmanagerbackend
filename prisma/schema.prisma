@@ -1,0 +1,308 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+/*generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------
+// User Model
+// -------------------------
+model User {
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  name         String?
+  email        String         @unique
+  password     String
+  role         Role           @default(MEMBER)
+  projects     Project[]      @relation("UserProjects")
+  assignedTasks Task[]        @relation("TaskAssignees")
+  sentMessages Message[]      @relation("SentMessages")
+  receivedNotifications Notification[]
+  projectMembers ProjectMember[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+// -------------------------
+// Project Model
+// -------------------------
+model Project {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  status      ProjectStatus  @default(ACTIVE)
+  ownerId     String
+  owner       User       @relation("UserProjects", fields: [ownerId], references: [id])
+  tasks       Task[]
+  teamMembers ProjectMember[]
+  messages    Message[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// -------------------------
+// ProjectMember (Team Relation Table)
+// -------------------------
+model ProjectMember {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String
+  projectId  String
+  role       String   @default("member")
+  user       User     @relation(fields: [userId], references: [id])
+  project    Project  @relation(fields: [projectId], references: [id])
+
+  @@unique([userId, projectId])
+}
+
+// -------------------------
+// Task Model
+// -------------------------
+model Task {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  status      TaskStatus @default(TODO)
+  dueDate     DateTime?
+  priority    Priority   @default(MEDIUM)
+  projectId   String
+  project     Project    @relation(fields: [projectId], references: [id])
+  assigneeId  String?
+  assignee    User?      @relation("TaskAssignees", fields: [assigneeId], references: [id])
+  subtasks    SubTask[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+// -------------------------
+// SubTask Model
+// -------------------------
+model SubTask {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  status    TaskStatus @default(TODO)
+  taskId    String
+  task      Task       @relation(fields: [taskId], references: [id])
+}
+
+// -------------------------
+// Chat Messages
+// -------------------------
+model Message {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  content     String
+  senderId    String
+  projectId   String
+  sender      User       @relation("SentMessages", fields: [senderId], references: [id])
+  project     Project    @relation(fields: [projectId], references: [id])
+  readBy      Json?
+  createdAt   DateTime   @default(now())
+}
+
+// -------------------------
+// Notifications
+// -------------------------
+model Notification {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  body      String
+  read      Boolean    @default(false)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  createdAt DateTime   @default(now())
+}
+
+// -------------------------
+// Enums
+// -------------------------
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ON_HOLD
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}*/
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------
+// User Model
+// -------------------------
+model User {
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  name           String?
+  email          String          @unique
+  password       String
+  role           Role            @default(MEMBER)
+  
+  projects       Project[]       @relation("UserProjects")      // Projects owned
+  assignedTasks  Task[]          @relation("TaskAssignees")     // Tasks assigned
+  tasksCreated   Task[]          @relation("TaskCreator")       // Tasks created
+  sentMessages   Message[]       @relation("SentMessages")
+  notifications  Notification[]
+  projectMembers ProjectMember[]
+
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+// -------------------------
+// Project Model
+// -------------------------
+model Project {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String?
+  status      ProjectStatus   @default(ACTIVE)
+  
+  ownerId     String
+  owner       User            @relation("UserProjects", fields: [ownerId], references: [id])
+  
+  tasks       Task[]
+  teamMembers ProjectMember[]
+  messages    Message[]
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+// -------------------------
+// ProjectMember (Team Relation Table)
+// -------------------------
+model ProjectMember {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String
+  projectId  String
+  role       String   @default("member")
+  
+  user       User     @relation(fields: [userId], references: [id])
+  project    Project  @relation(fields: [projectId], references: [id])
+
+  @@unique([userId, projectId])
+}
+
+// -------------------------
+// Task Model
+// -------------------------
+model Task {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  description  String?
+  status       TaskStatus  @default(TODO)
+  dueDate      DateTime?
+  priority     Priority    @default(MEDIUM)
+  
+  projectId    String
+  project      Project     @relation(fields: [projectId], references: [id])
+  
+  assigneeId   String?
+  assignee     User?       @relation("TaskAssignees", fields: [assigneeId], references: [id])
+  
+  createdById  String?
+  createdBy    User?       @relation("TaskCreator", fields: [createdById], references: [id])
+  
+  subtasks     SubTask[]
+  
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+// -------------------------
+// SubTask Model
+// -------------------------
+model SubTask {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  status    TaskStatus @default(TODO)
+  
+  taskId    String
+  task      Task       @relation(fields: [taskId], references: [id])
+}
+
+// -------------------------
+// Chat Messages
+// -------------------------
+model Message {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  senderId  String
+  projectId String
+  
+  sender    User     @relation("SentMessages", fields: [senderId], references: [id])
+  project   Project  @relation(fields: [projectId], references: [id])
+  
+  readBy    Json?
+  createdAt DateTime @default(now())
+}
+
+// -------------------------
+// Notifications
+// -------------------------
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// -------------------------
+// Enums
+// -------------------------
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ON_HOLD
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+
